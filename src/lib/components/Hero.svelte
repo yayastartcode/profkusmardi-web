@@ -1,3 +1,10 @@
+<script>
+  let { hero } = $props()
+  let titleParts = $derived(String(hero?.hero_title || '').split('\n'))
+  let subtitle = $derived(String(hero?.hero_subtitle || '').split('\n'))
+  let initial = $derived((hero?.hero_highlight || hero?.site_title || 'K').trim().charAt(0) || 'K')
+</script>
+
 <section class="relative min-h-[85vh] flex items-center overflow-hidden bg-primary-950">
   <!-- Background pattern -->
   <div class="absolute inset-0 opacity-10">
@@ -11,33 +18,44 @@
       <div class="md:col-span-2">
         <div class="inline-flex items-center gap-2 bg-gold-500/20 border border-gold-400/30 rounded-full px-4 py-1.5 mb-6">
           <span class="w-2 h-2 bg-gold-400 rounded-full"></span>
-          <span class="text-gold-300 text-xs font-medium tracking-wide uppercase">Guru Besar Fakultas Kedokteran UI</span>
+          <span class="text-gold-300 text-xs font-medium tracking-wide uppercase">{hero?.hero_badge_text}</span>
         </div>
 
         <h1 class="font-[family-name:var(--font-heading)] text-4xl sm:text-5xl md:text-6xl font-bold text-white leading-tight mb-4">
-          Prof. Dr. Drs. H.<br/>
-          <span class="text-gold-300">Kusmardi</span>, MSc, CIRR
+          {#each titleParts as part, i}
+            {#if hero?.hero_highlight && part.includes(hero.hero_highlight)}
+              {part.split(hero.hero_highlight)[0]}<span class="text-gold-300">{hero.hero_highlight}</span>{part.split(hero.hero_highlight).slice(1).join(hero.hero_highlight)}
+            {:else}
+              {part}
+            {/if}
+            {#if i < titleParts.length - 1}<br/>{/if}
+          {/each}
         </h1>
 
         <p class="text-primary-200 text-lg md:text-xl max-w-xl leading-relaxed mb-8">
-          Department of Pathology Anatomic<br/>
-          Faculty of Medicine, Universitas Indonesia
+          {#each subtitle as line, i}
+            {line}{#if i < subtitle.length - 1}<br/>{/if}
+          {/each}
         </p>
 
         <div class="flex flex-wrap gap-3">
-          <a href="#penelitian" class="bg-white text-primary-900 px-6 py-3 rounded-lg text-sm font-semibold hover:bg-primary-50 transition-all">
-            Penelitian
+          <a href={hero?.hero_cta_primary_href || '#penelitian'} class="bg-white text-primary-900 px-6 py-3 rounded-lg text-sm font-semibold hover:bg-primary-50 transition-all">
+            {hero?.hero_cta_primary_label || 'Penelitian'}
           </a>
-          <a href="#kontak" class="border border-white/30 text-white px-6 py-3 rounded-lg text-sm font-semibold hover:bg-white/10 transition-all">
-            Hubungi Saya
+          <a href={hero?.hero_cta_secondary_href || '#kontak'} class="border border-white/30 text-white px-6 py-3 rounded-lg text-sm font-semibold hover:bg-white/10 transition-all">
+            {hero?.hero_cta_secondary_label || 'Hubungi Saya'}
           </a>
         </div>
       </div>
 
-      <!-- Photo placeholder -->
+      <!-- Photo -->
       <div class="hidden md:flex justify-center">
-        <div class="w-64 h-64 lg:w-72 lg:h-72 rounded-full bg-gradient-to-br from-primary-700 to-primary-900 border-4 border-gold-400/30 flex items-center justify-center shadow-2xl">
-          <span class="text-6xl text-white/80 font-[family-name:var(--font-heading)] font-bold">K</span>
+        <div class="w-64 h-64 lg:w-72 lg:h-72 rounded-full bg-gradient-to-br from-primary-700 to-primary-900 border-4 border-gold-400/30 flex items-center justify-center shadow-2xl overflow-hidden">
+          {#if hero?.hero_photo_url}
+            <img src={hero.hero_photo_url} alt={hero?.site_title || 'Prof. Kusmardi'} class="w-full h-full object-cover" />
+          {:else}
+            <span class="text-6xl text-white/80 font-[family-name:var(--font-heading)] font-bold">{initial}</span>
+          {/if}
         </div>
       </div>
     </div>
